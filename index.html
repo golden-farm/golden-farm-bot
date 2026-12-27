@@ -1,0 +1,37 @@
+<!doctype html><html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>المزرعة الذهبية</title><script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#263b20;color:#fff;font-family:Tahoma,Arial}
+header{padding:16px;background:linear-gradient(#573419,#211309);border-bottom:3px solid #e4b43e;display:flex;justify-content:space-between;align-items:center}
+h1{font-size:22px;color:#ffdc70;margin:0}.wallet{background:#17110a;border:2px solid #e9bd50;border-radius:24px;padding:10px;color:#ffe08a}
+main{max-width:900px;margin:auto}.scene{height:390px;position:relative;overflow:hidden;text-align:center;padding:18px;background:linear-gradient(#78c9ec 0 43%,#94c85c 44% 65%,#43852d 66%)}
+.sun{position:absolute;left:25px;top:25px;width:65px;height:65px;background:#ffdc4e;border-radius:50%;box-shadow:0 0 25px #fff8}
+.barn{position:absolute;right:7%;top:100px;font-size:95px}.trees{position:absolute;left:8%;top:105px;font-size:70px}
+.flock{position:relative;margin-top:130px;font-size:58px;letter-spacing:5px}.eggs{position:relative;margin:12px auto;background:#573419eF;border:2px solid #f5c94f;border-radius:15px;padding:10px;max-width:260px}
+button{border:0;border-radius:13px;padding:13px;background:linear-gradient(#ffe37a,#d99518);color:#321d06;font-weight:bold;font-size:15px;margin:5px;box-shadow:0 4px #77420b}
+.stats,.actions{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:12px}
+.tile{background:linear-gradient(#70421e,#30190b);border:2px solid #e3b44b;border-radius:14px;padding:15px;text-align:center}
+.tile b{display:block;color:#ffdf79;margin-top:8px}.actions button{width:100%;margin:0}
+#msg{text-align:center;min-height:26px;color:#ffe9a9;padding:6px}.note{text-align:center;font-size:12px;color:#ffe5a0;padding:0 12px 20px}
+@media(min-width:700px){.scene{height:480px}.stats{grid-template-columns:repeat(4,1fr)}.actions{grid-template-columns:repeat(3,1fr)}}
+</style></head><body>
+<header><div><h1>👑 المزرعة الذهبية</h1><small id="player">أهلاً بك</small></div><div class="wallet">⭐ <span id="points">0</span> نقطة</div></header>
+<main><section class="scene"><div class="sun"></div><div class="barn">🏡</div><div class="trees">🌳</div>
+<div class="flock">🐓 🐔 🐔 🐣</div><div class="eggs">🥚 البيض الجاهز: <b id="eggs">0</b></div>
+<button onclick="act('/api/collect')">جمع البيض 🥚</button></section>
+<div id="msg"></div><section class="stats">
+<div class="tile">🐔 الدجاجات<b id="chickens">0</b></div><div class="tile">🌽 الطعام<b id="feed">0</b></div>
+<div class="tile">⭐ النقاط<b id="points2">0</b></div><div class="tile">🎁 هدية البداية<b>دجاجة مجانية مرة واحدة</b></div>
+</section><section class="actions">
+<button onclick="act('/api/free-chicken')">استلام الدجاجة المجانية 🐔</button>
+<button onclick="act('/api/daily-task')">المهمة اليومية: طعام مجاني 🌽</button>
+<button onclick="alert('المتجر قيد التطوير في النسخة التالية.')">تطوير المزرعة 🏡</button>
+</section><p class="note">هذه نسخة تجريبية بنقاط لعب فقط. لا تتضمن شحناً أو سحباً أو عناوين دفع، والنقاط ليست أموالاً حقيقية.</p></main>
+<script>
+const tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand()}
+async function api(path){const r=await fetch(path,{method:path==='/api/state'?'GET':'POST',headers:{'X-Telegram-Init-Data':tg?.initData||''}});const j=await r.json();if(!r.ok)throw Error(j.error||'حدث خطأ');return j}
+async function refresh(){try{const s=await api('/api/state');player.textContent='أهلاً '+s.name;points.textContent=s.points;points2.textContent=s.points;chickens.textContent=s.chickens;feed.textContent=s.feed;eggs.textContent=s.eggs_ready}catch(e){msg.textContent=e.message}}
+async function act(path){try{const r=await api(path);msg.textContent=r.collected?'جمعت '+r.collected+' بيضة!':r.ok?'تم بنجاح!':'تم';await refresh()}catch(e){msg.textContent=e.message}}
+refresh();setInterval(refresh,15000);
+</script></body></html>
